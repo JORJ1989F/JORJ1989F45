@@ -34,7 +34,7 @@ const crew = (() => {
     w.onerror = e => { e.preventDefault?.(); if (h.busy === true) h.busy = null; else if (spare-- > 0) hire(0); lose(h); }; return true;
   };
   if (!hire(1)) inPage(); else if ((navigator.hardwareConcurrency || 2) > 2) { hire(0); if (navigator.hardwareConcurrency > 5) hire(0); }
-  return { ask(m, rank = () => 0, first = false, limit = 0) { let j; const p = new Promise((ok, no) => { j = { m, ok, no, rank, first, limit }; jobs.push(j); }); kick(); p.drop = () => { const i = jobs.indexOf(j); if (i >= 0) jobs.splice(i, 1); }; return p; } };
+  return { ask(m, rank = () => 0, first = false, limit = 0) { let j; const p = new Promise((ok, no) => { j = { m, ok, no, rank, first, limit }; jobs.push(j); }); kick(); p.drop = () => { const i = jobs.indexOf(j); if (i >= 0) jobs.splice(i, 1); return i >= 0; }; return p; } };
 })();
 /* pictures that will never be shown again give their memory back at once */
 const free = im => { if (im && im.close) im.close(); };
@@ -77,7 +77,7 @@ const waiting = (s, again) => { const w = $('wait'); w.hidden = !s; w.textConten
 let tied = [];   /* work asked for by the drawing on the page. The next drawing cancels what has not started */
 const tie = p => { tied.push(p); return p; };
 async function load(f, v = 0, at = 1, go = false) {
-  const my = ++turn; stop(); live = null; tied.splice(0).forEach(p => p.drop()); const slow = setTimeout(() => my === turn && waiting('Getting the drawing…'), 500); let d; try { if (f.own) await lines(f); d = await tie(crew.ask({ job: 'drawing', r: refOf(f, v) }, () => -1e9, true)); } catch (e) { console.error(e); clearTimeout(slow); if (my !== turn) return; if (f.own) { waiting(''); told(SORRY); } else waiting(`“${f.n}” did not load. Check your internet connection.`, () => load(f, v, at, go)); return false; } clearTimeout(slow); if (my !== turn) return; waiting('');
+  const my = ++turn; stop(); live = null; tied.splice(0).forEach(p => p.drop()); const slow = setTimeout(() => my === turn && waiting('Getting the drawing…'), 500); let d; try { if (f.own) { if (!f.data) f.now = true; await lines(f); } d = await tie(crew.ask({ job: 'drawing', r: refOf(f, v) }, () => -1e9, true)); } catch (e) { console.error(e); clearTimeout(slow); if (my !== turn) return; if (f.own) { waiting(''); told(SORRY); } else waiting(`“${f.n}” did not load. Check your internet connection.`, () => load(f, v, at, go)); return false; } clearTimeout(slow); if (my !== turn) return; waiting('');
   const other = !item || item.id !== f.id; item = f; view = v; draw = d; mine = []; music.i = -1; setHue(hueDeg(f.c, f.id));
   const wide = d.W > d.H; $('stage').setAttribute('viewBox', `0 0 ${d.W} ${d.H}`); $('paper').classList.toggle('wide', wide); $('paper').style.aspectRatio = d.W * 4 === d.H * 5 || d.W * 5 === d.H * 4 ? '' : `${d.W}/${d.H}`; $('paper').classList.toggle('scene', f.k === 'scene' || /^(city|nature|mix|sunrise|sunset|ocean|winter|spring|summer|fall|campfire|camping|christian)-/.test(f.id));
   $('defs').innerHTML = d.grads.map((g, i) => `<radialGradient id="s${i}" gradientUnits="userSpaceOnUse" cx="${g.x}" cy="${g.y}" r="${g.r}">${g.c.map((c, k) => `<stop offset="${k / (g.c.length - 1)}" stop-color="${c}"/>`).join('')}</radialGradient>`).join('') + d.clips.map((c, i) => `<clipPath id="sc${i}"><path d="${c}"/></clipPath>`).join('');
@@ -228,11 +228,16 @@ function cards() {
   for (let i = a; i < z; i++) want.add(L[i].id); wall.live.forEach((b, id) => { if (!want.has(id) && b !== document.activeElement) { b.job?.drop(); b.remove(); wall.live.delete(id); } });
   const add = document.createDocumentFragment(); for (let i = a; i < z; i++) { const f = L[i]; let b = wall.live.get(f.id); if (!b) { b = card(f); wall.live.set(f.id, b); add.append(b); } b.row = Math.floor(i / cols); b.style.cssText = `width:${w}px;height:${h}px;transform:translate(${(i % cols) * (w + gap)}px,${b.row * H}px);`; b.firstChild.style.height = `${th}px`; } el.append(add);
 }
+/* a picture of your own has to be turned into lines first, which takes about a second. It waits until the scrolling has settled, takes its turn with the other cards, and is dropped when it is scrolled away */
+function slowly(f, ask, rank) {
+  let gone = false, t; const p = new Promise((ok, no) => { t = setTimeout(() => { f.rank = rank; lines(f).then(() => gone ? new Promise(() => { }) : ask()).then(ok, no); }, f.data ? 0 : 180); });
+  p.drop = () => { gone = true; clearTimeout(t); if (f.rank === rank) f.rank = null; if (!f.now && f.trace?.drop()) f.busy = f.trace = null; }; return p;
+}
 function card(f) {
   const b = document.createElement('button'), n = f.s.split(','); b.f = f; b.innerHTML = `<span class="cv"></span><b>${esc(f.n)}</b><small>${f.own ? f.url ? 'From the folder' : 'Imported by you' : f.k === 'animal' ? 'Five versions' : `${n[0]} ${unit(f).toLowerCase()}${n[0] === '1' ? '' : 's'}, ${LEVEL[f.d[0]].toLowerCase()}`}</small>`; b.className = (keysOf(f).every(k => done.has(k)) ? 'ok ' : '') + (item && item.id === f.id ? 'open' : '');
   const had = wall.kept.get(f.id); if (had) { wall.kept.delete(f.id); wall.kept.set(f.id, had); b.firstChild.append(had); return b; }
-  const k = Math.min(2, devicePixelRatio || 1), ask = () => crew.ask({ job: 'thumb', r: refOf(f), w: Math.round(wall.w * k), h: Math.round(wall.th * k) }, () => Math.abs((b.row ?? 0) - wall.mid + .5)), job = b.job = f.own ? Object.assign(lines(f).then(ask), { drop() { } }) : ask();
-  job.then(p => { b.job = null; const c = canvas(p); b.firstChild.append(c); wall.kept.set(f.id, c); if (wall.kept.size > 140) wall.kept.delete(wall.kept.keys().next().value); }, () => { b.job = null; }); return b;
+  const k = Math.min(2, devicePixelRatio || 1), ask = () => crew.ask({ job: 'thumb', r: refOf(f), w: Math.round(wall.w * k), h: Math.round(wall.th * k) }, () => Math.abs((b.row ?? 0) - wall.mid + .5)), job = b.job = f.own ? slowly(f, ask, () => Math.abs((b.row ?? 0) - wall.mid + .5)) : ask();
+  job.then(p => { b.job = null; const c = canvas(p); b.firstChild.append(c); wall.kept.set(f.id, c); if (wall.kept.size > (Math.min(screen.width, screen.height) < 700 ? 60 : 140)) wall.kept.delete(wall.kept.keys().next().value); }, () => { b.job = null; }); return b;
 }
 /* best matches first: the exact name or sign, then names that start with it, then whole words, then anything */
 const words = f => f.q || (f.q = `${f.n}  ${f.l}  ${G[f.g].s} ${SHELF[f.t].name}`.toLowerCase());
@@ -338,7 +343,7 @@ async function openPicture(blob, name) {
 const lines = f => f.busy || (f.busy = (async () => {
   if (!f.blob) { const r = await fetch(f.url); if (!r.ok) throw Error(r.status); f.blob = await r.blob(); }
   const c = await openPicture(f.blob, f.file || ''), px = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; if (!f.url && !f.small) { f.small = await new Promise(ok => c.toBlob(ok, 'image/png')); if (f.small) { f.blob = f.small; f.file = 'a.png'; } }
-  const d = await crew.ask({ job: 'trace', px, w: c.width, h: c.height, detail: f.detail }, () => -1e9, !!f.now, 60000); if (!d) throw Error('nothing to draw'); f.data = d; f.s = String(d.steps.length); f.c = d.c; return d;
+  f.trace = crew.ask({ job: 'trace', px, w: c.width, h: c.height, detail: f.detail }, () => f.now ? -1e9 : f.rank ? f.rank() + .25 : 1e6, !!f.now, 60000); const d = await f.trace; f.trace = null; f.now = false; if (!d) throw Error('nothing to draw'); f.data = d; f.s = String(d.steps.length); f.c = d.c; return d;
 })().catch(e => { f.busy = null; throw e; }));
 async function bring(files) {
   const L = [...files].filter(f => /^image\//.test(f.type) || TYPE.test(f.name)); if (!L.length) return told(files.length ? SORRY : ''); told('Working out how to draw it…'); let first = null, bad = 0;
