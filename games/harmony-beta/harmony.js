@@ -193,12 +193,12 @@ let G = [], ITEMS = [], byId = new Map(), pack = -1, group = '';
 const wall = { L: [], live: new Map(), kept: new Map(), cols: 1, w: 0, h: 0, th: 0 };
 /* the index: every category under a heading. A category that is not named here goes under the last one */
 const INDEX = [
-  ['Animals', 'Animals|Showpiece animals|Dogs|Cats|Cat line drawings|Birds|Fish|Goofy sea friends|Dinosaurs|Plush animals|Plush toys'],
+  ['Animals', 'Animals|Showpiece animals|Dogs|Cats|Cat line drawings|Horses|Farm animals|Baby animals|Birds|Birds in flight|Butterflies and moths|Bugs and spiders|Fish|Coral reef fish|Reptiles and frogs|Goofy sea friends|Dinosaurs|Animal eyes|Animal tracks|Animal skeletons|Plush animals|Plush toys'],
   ['Just for fun', 'Funny|Funnier|Fun drawings|Surreal ink|Cartoon skulls|Fun things to draw|Stick comics|Illusions and mazes'],
-  ['People and stories', 'People|Portraits|Realistic face guide|Christian|Mermaids and fairies|Dragons and unicorns|Monsters|Robots|Pirates'],
-  ['Flowers and trees', 'Flowers|Showpiece flowers|Wildflowers|Leaves|Trees|Forest|Garden'],
-  ['Outdoors', 'Landscapes|Naturescapes|Nature scenes|Nature line drawings|River scenes|Ocean drawings|Camping|Sunrises|Sunsets|Spring|Summer|Fall|Winter|Weather|Sun and moon|Space'],
-  ['Places and machines', 'Cityscapes|Houses|Buildings|Vehicles|Technical drawings|Pipes and valves'],
+  ['People and stories', 'People|Portraits|Realistic face guide|Facial expressions|Human eyes|Noses, mouths and ears|Hairstyles|Hands|Feet and shoes|Body poses|Dancers|Athletes|Christian|Mermaids and fairies|Dragons and unicorns|Monsters|Robots|Pirates'],
+  ['Flowers and trees', 'Flowers|Showpiece flowers|Wildflowers|Leaves|Trees|Forest|Garden|Mushrooms|Houseplants|Cacti and succulents|Herbs and vegetables'],
+  ['Outdoors', 'Landscapes|Mountains|Waterfalls|Deserts|Naturescapes|Nature scenes|Nature line drawings|River scenes|Ocean drawings|Camping|Sunrises|Sunsets|Spring|Summer|Fall|Winter|Weather|Sun and moon|Space'],
+  ['Places and machines', 'Cityscapes|City skylines|Famous landmarks|Houses|Buildings|Castles|Barns|Lighthouses|Bridges|Doors and windows|Vehicles|Technical drawings|Pipes and valves'],
   ['Food', 'Food|Showpiece food|Sweets|Fruit and veg|Plush fruit and veg'],
   ['Things', 'Around the house|Showpiece household|Toys|Clothes|Jewelry|Instruments|Sports gear|Tools'],
   ['Holidays and hearts', 'Christmas|Halloween|Holidays|Greeting cards|Hearts|Stars'],
