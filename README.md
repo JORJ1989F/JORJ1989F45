@@ -1,11 +1,7 @@
-# Harmony Draws Everything Beta
+# Harmony Draws Everything has moved
 
-**Open:** https://jorj1989f.github.io/JORJ1989F45/games/harmony-beta/
+There is one version now: https://jorj1989f.github.io/JORJ1989F01/games/learn-to-draw/
 
-The working version of *Harmony Draws Everything*. New changes go here. The original is unchanged, in [JORJ1989F01](https://github.com/JORJ1989F/JORJ1989F01/tree/main/games/learn-to-draw), and this Beta was last matched to it at commit `a59bb14`.
-
-The Beta has its own saves. The first time it opens it copies your progress and imported pictures from the original, and leaves the original's alone.
-
-How to add drawings: [games/harmony-beta/README.md](games/harmony-beta/README.md)
+Its files are in [JORJ1989F01/games/learn-to-draw](https://github.com/JORJ1989F/JORJ1989F01/tree/main/games/learn-to-draw). The Beta that was here became that version. The last Beta files are in this repository's history at commit `46fa6b9`.
 
 Produced by Jack Orville Rose Jr
