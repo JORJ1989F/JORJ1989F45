@@ -2,7 +2,7 @@
 
 **Open:** https://jorj1989f.github.io/JORJ1989F45/games/harmony-beta/
 
-The working version of *Harmony Draws Everything*. New changes go here. The original is unchanged, in [JORJ1989F01](https://github.com/JORJ1989F/JORJ1989F01/tree/main/games/learn-to-draw), and this Beta was copied from it at commit `9e8b027`.
+The working version of *Harmony Draws Everything*. New changes go here. The original is unchanged, in [JORJ1989F01](https://github.com/JORJ1989F/JORJ1989F01/tree/main/games/learn-to-draw), and this Beta was last matched to it at commit `5be60b8`.
 
 The Beta has its own saves. The first time it opens it copies your progress and imported pictures from the original, and leaves the original's alone.
 

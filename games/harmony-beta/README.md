@@ -4,7 +4,7 @@ The working version. Changes are made here; the original stays as it is in JORJ1
 
 Draws a picture one line at a time and shows you how. Press Play and watch the pencil, or use Back and Next. "Draw on top" lets you trace on the page.
 
-- 84,367 drawings: 326 animals in five versions each, 500 landscapes, 5,938 symbols and letters, and 76,299 plush toys, perspective drawings, art-history studies in 100 styles, stick figure comics, technique studies (hatching, stippling, blending and 47 more), dinosaurs, dragons, unicorns, mermaids, monsters, robots, planets, food, sweets, toys, tools, clothes, jewels, instruments, holidays, pirates, mazes, hearts, stars, cats, dogs, birds, trees, houses, vehicles, household objects, cityscapes, naturescapes, flowers, leaves, plush animals, fish, mandalas, people, buildings, stained glass windows and more
+- 95,782 drawings: 326 animals in five versions each, 500 landscapes, 5,938 symbols and letters, 2,000 2D shapes (polygons, stars, spirals, spirographs, block shapes, fractals), and 85,714 plush toys, perspective drawings, art-history studies in 100 styles, stick figure comics, technique studies (hatching, stippling, blending and 47 more), dinosaurs, dragons, unicorns, mermaids, monsters, robots, planets, food, sweets, toys, tools, clothes, jewels, instruments, holidays, pirates, mazes, hearts, stars, cats, dogs, birds, trees, houses, vehicles, household objects, cityscapes, naturescapes, flowers, leaves, plush animals, fish, mandalas, people, buildings, stained glass windows and more
 - The page is a spiral pad on a sheet of coloured paper. The sheet takes its colour from the drawing: the opposite colour while you draw, then the drawing's own colour when it is finished
 - The wire of the pad is the timeline: one loop for every step. Drag along it to move through the drawing
 - The categories stand under headings, like the index of a book. The headings are the list `INDEX` in `harmony.js`; a new category that is not in it goes under the last one
@@ -38,3 +38,8 @@ That is all. **Do not add script tags to `index.html`, and do not add counts any
 - Lettering: Andika, made for people who are learning to read, under the SIL Open Font License (`fonts/`). Symbol shapes come from DejaVu Sans and Noto Sans CJK
 
 Produced by Jack Orville Rose Jr
+
+## Art credits
+
+- `fun-drawings-a.js`: art from [OpenMoji](https://openmoji.org), licensed [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Changed here: split into drawing steps. That file is shared under the same license.
+- `fun-drawings-b-1.js` and `fun-drawings-b-2.js`: art from [game-icons.net](https://game-icons.net) by Lorc, Delapouite and others, licensed [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). Changed here: turned into outlines and split into drawing steps.

@@ -2,10 +2,15 @@
    Where a browser does not allow that, the page runs this same file itself. Files of drawings are fetched only when first needed. */
 const ENGINE = (() => {
   const page = typeof document !== 'undefined', packs = {}, coming = {}, made = new Map();
-  self.PACK = (name, make) => { const L = make(); packs[name] = new Map(L.map(f => [f.id, f])); };
-  const script = src => page ? new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = () => no(Error('could not load ' + src)); document.head.append(s); }) : new Promise(ok => { importScripts(src); ok(); });
+  /* a file of drawings also leaves its list in a global that nothing reads. Taking that away lets the whole file go when it is no longer needed */
+  self.PACK = (name, make) => { const had = new Set(Object.keys(self)), L = make(); for (const k of Object.keys(self)) if (!had.has(k)) delete self[k]; packs[name] = new Map(L.map(f => [f.id, f])); };
+  const script = src => page ? new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = () => { s.remove(); ok(); }; s.onerror = () => { s.remove(); no(Error('could not load ' + src)); }; document.head.append(s); }) : new Promise(ok => { importScripts(src); ok(); });
   const file = src => coming[src] || (coming[src] = script(src).catch(e => { delete coming[src]; throw e; }));
-  const need = async name => { if (packs[name]) return; await file('sketch.js'); await file(`built/pack-${name}.js`); };
+  /* only the packs used last stay in memory. The others are fetched again from the browser's store if they are needed */
+  const KEEP = 10, need = async name => {
+    if (packs[name]) { const p = packs[name]; delete packs[name]; packs[name] = p; return; }
+    await file('sketch.js'); await file(`built/pack-${name}.js`); for (const old of Object.keys(packs).slice(0, -KEEP)) { delete packs[old]; delete coming[`built/pack-${old}.js`]; }
+  };
   const find = r => packs[r.p].get(r.id) || packs[r.p].get(r.id.replace(/-drawing$/, ''));
 
   const keep = (key, d) => { made.set(key, d); if (made.size > 24) made.delete(made.keys().next().value); };
@@ -38,11 +43,18 @@ const ENGINE = (() => {
   }
   /* turn a photo or picture into lines */
   async function trace(m) { await file('trace.js'); return TRACE(m); }
-  return { drawing: m => drawing(m.r), trace, thumb, strip, warm: m => need(m.r.p) };
+  /* open a rare kind of picture file. Huge ones come back smaller: 2560 dots is far more than the lines need */
+  async function decode({ b, name }) {
+    await file('decode.js'); const d = await DECODE(b, name), k = Math.ceil(Math.max(d.w, d.h) / 2560); if (k < 2) return d;
+    const w = Math.max(1, Math.floor(d.w / k)), h = Math.max(1, Math.floor(d.h / k)), px = new Uint8ClampedArray(w * h * 4);
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) for (let c = 0; c < 4; c++) { let t = 0, n = 0; for (let j = y * k; j < Math.min(d.h, y * k + k); j++) for (let i = x * k; i < Math.min(d.w, x * k + k); i++) { t += d.px[(j * d.w + i) * 4 + c]; n++; } px[(y * w + x) * 4 + c] = t / n; }
+    return { w, h, px };
+  }
+  return { drawing: m => drawing(m.r), trace, decode, thumb, strip, warm: m => need(m.r.p) };
 })();
 if (typeof document === 'undefined') {
   onmessage = async ({ data: m }) => {
-    try { const v = await ENGINE[m.job](m); if (v && v.transferToImageBitmap) { const b = v.transferToImageBitmap(); postMessage({ n: m.n, v: b }, [b]); } else postMessage({ n: m.n, v }); }
+    try { const v = await ENGINE[m.job](m); if (v && v.transferToImageBitmap) { const b = v.transferToImageBitmap(); postMessage({ n: m.n, v: b }, [b]); } else postMessage({ n: m.n, v }, v && v.px ? [v.px.buffer] : []); }
     catch (e) { postMessage({ n: m.n, error: String(e && e.message || e) }); }
   };
   postMessage({ ready: typeof OffscreenCanvas !== 'undefined' && !!new OffscreenCanvas(1, 1).getContext('2d') });

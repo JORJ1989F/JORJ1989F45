@@ -130,7 +130,10 @@
 
   // ---------- the loop ----------
   let was = [], rep = 0, dir = '', viewT = 0, viewDone = false, px = innerWidth / 2, py = innerHeight / 2, hit = null, last = 0, hello = false, seen = false, prevState = '', asleep = new Set(), viewTap = false;
+  let asleepLoop = false; addEventListener('gamepadconnected', () => { if (asleepLoop) { asleepLoop = false; requestAnimationFrame(step); } });
   const step = t => {
+    /* with no controller there is nothing to watch, so the loop sleeps until one is connected */
+    let any = FP; if (!any) try { for (const p of read0()) if (p && p.connected) any = true; } catch (e) { } if (!any) { letGo(); letGoC(); asleepLoop = true; return; }
     requestAnimationFrame(step); const dt = Math.min(50, t - last); last = t; if (fpOff()) { letGo(); letGoC(); was = Array(20).fill(true); return; }
     let g = null; for (const p of read0()) if (p && p.connected && (!g || p.buttons.some(b => b.pressed))) g = p; if (!g || document.hidden) return; if (!ready()) return;
     if (!seen) { seen = true; still(); setTimeout(still, 600); }
