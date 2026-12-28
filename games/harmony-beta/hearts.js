@@ -1,0 +1,2 @@
+/* 500 hearts: 50 ideas, each dressed up in ten ways. Uses sketch.js and pic-kit.js. */
+FLOWERS.push(...makeShapes('heart', [['', (x, y, r) => heartP(x, y, r), 'Draw a light line down the middle first, so both sides match.'], ['wide', (x, y, r) => heartP(x, y, r).map(([u, v]) => [x + (u - x) * 1.1, y + (v - y) * .92]), 'Make this one a little wider than it is tall.'], ['tall', (x, y, r) => heartP(x, y, r).map(([u, v]) => [x + (u - x) * .9, y + (v - y) * 1.08]), 'Make this one a little taller than it is wide.']], 'heart', 'Hearts'));
