@@ -1,0 +1,2 @@
+e242ebaf0343ff98744e8c5cfbd21d849282d4432db44036fc647bc6b5a40b98  locatube-Setup.exe
+af5e86923e42c2338f4df88fecb8f933fb27949ea80c7f89088052436ab8ec64  locatube-Windows.zip
